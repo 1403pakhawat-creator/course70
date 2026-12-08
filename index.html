@@ -480,10 +480,29 @@ document.getElementById('pp-send').onclick=function(){ var btn=this, sc=document
       el.style.setProperty('color', '#3d2a05', 'important'); box.appendChild(el);
     }
     var ask = 'กดทักอินบ็อกซ์เพจ แจ้งชื่อและอีเมล';
-    (x.files || []).forEach(function (f) { row(f.t, f.u, ask + ' เพื่อรับลิงก์'); });
-    if (x.ship) row('กรอกที่อยู่จัดส่งหนังสือ', x.shipForm, ask + ' พร้อมที่อยู่');
-    if (x.vip) { row('เข้ากลุ่มไลน์ VIP ปรึกษาการสอบ', x.lineVip, ask); row('เข้ากลุ่มสื่อตลอดชีพ', x.lineMedia, ask); }
-    var n = document.createElement('p'); n.style.cssText = 'margin-top:10px;font-size:.82rem;color:#6b7280;text-align:center'; n.textContent = 'บันทึกหน้าจอเก็บลิงก์ไว้ด้วยนะคะ'; box.appendChild(n);
+    return thanks(x, box, row, ask);
+  }
+  function thanks(x, box, row, ask) {
+    var web = x.amount !== 699;
+    function say2(text, css) { var p = document.createElement('p'); p.style.cssText = 'text-align:center;white-space:pre-line;' + (css || 'margin-top:14px;font-size:.95rem'); p.textContent = text; box.appendChild(p); return p; }
+    function h(text) { say2(text, 'margin-top:18px;font-weight:700'); }
+    $('kp-done').querySelector('p').textContent = '🙏 ขอบคุณนะครับคุณครู';
+    var first = ($('kp-name').value.trim().split(/\s+/)[0]) || '';
+    var sent = !web ? 'ไฟล์และลิงก์สำหรับจัดส่งหนังสือ' : x.ship ? 'รหัสเข้าเรียน ไฟล์ และลิงก์สำหรับจัดส่งหนังสือ' : 'รหัสเข้าเรียนและไฟล์';
+    var hello = say2('สวัสดีครับคุณครู' + first + ' 😊\nขอบคุณที่สนับสนุนนะครับ\nและปี 70 นี้เรามาลุยไปพร้อม ๆ กันนะครับ\n\nผมได้จัดส่ง' + sent + 'ให้เรียบร้อยแล้วครับ');
+    if (web) $('kp-done').insertBefore(hello, $('kp-codebox'));
+    if (x.ship) {
+      h(web ? '📦 ฝากกรอกที่อยู่สำหรับส่งหนังสือด้วยนะครับ' : '📦 ขั้นแรก ฝากกรอกที่อยู่ก่อนเลยนะครับ');
+      row('📮 กรอกที่อยู่จัดส่งหนังสือ', x.shipForm, ask + ' พร้อมที่อยู่');
+      say2('หนังสือเป็นรอบพรีออเดอร์ รอประมาณ 60 วันนะครับ', 'margin-top:8px;font-size:.82rem;opacity:.75');
+    }
+    h(web ? '📚 ไฟล์หนังสือของคุณครู' : '📚 ระหว่างรอ เปิดอ่านไฟล์ล่วงหน้าได้เลยครับ');
+    (x.files || []).forEach(function (f, i) { row(['📘', '⚽', '🔬'][i] + ' ' + f.t, f.u, ask + ' เพื่อรับลิงก์'); });
+    if (x.vip) { h('🤝 กลุ่มพิเศษสำหรับคุณครู'); row('💬 กลุ่มไลน์ VIP ปรึกษาปัญหาการสอบ', x.lineVip, ask); row('🎁 กลุ่มสื่อตลอดชีพ', x.lineMedia, ask); }
+    say2('📸 อย่าลืมบันทึกหน้าจอเก็บลิงก์ไว้ด้วยนะครับ', 'margin-top:14px;font-size:.85rem');
+    say2('🌟 ขออวยพรให้คุณครูสอบผ่าน\nและก้าวหน้าในเส้นทางวิชาชีพครูนะครับ\n“ไม่มีฝันใดยิ่งใหญ่เกินพยายาม” 🔥', 'margin-top:20px;font-weight:700;line-height:1.8');
+    say2('หากคุณครูมีข้อสงสัย ทักมาได้เลยครับ');
+    row('💚 เพจ ครูพัด ติวสอบครูพละ', 'https://m.me/61558005914260', '');
   }
   function fail() { busy(false); say('เชื่อมต่อไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่ หรือทักอินบ็อกซ์เพจครูพัด', false); }
   $('kp-form').addEventListener('submit', function (e) {
