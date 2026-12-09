@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>ออกรหัสให้ลูกค้า (ครูพัด)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f0d09;color:#f6efdc;font-family:Sarabun,system-ui,sans-serif;padding:18px}
+.c{max-width:420px;margin:0 auto}h1{font-size:1.3rem;color:#eec35a;margin:4px 0 2px}p.s{margin:0 0 14px;color:#bcae85;font-size:.88rem}
+label{display:block;margin:12px 0 4px;color:#bcae85;font-size:.88rem}
+input[type=text],input[type=email],input[type=password]{width:100%;font:inherit;font-size:1rem;padding:12px;border-radius:10px;border:2px solid #aab4d4;background:#fff;color:#111}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pk button{font:inherit;font-weight:700;padding:12px 6px;border-radius:10px;border:2px solid #6b5a2a;background:#1a160e;color:#f6efdc;cursor:pointer;line-height:1.25}
+.pk button small{display:block;font-weight:400;color:#bcae85;font-size:.72rem}.pk button.on{border-color:#eec35a;background:#3a2f10}
+.ck{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border-radius:10px;background:#2a2312;color:#f6efdc;font-size:.92rem}.ck input{margin-top:3px;width:20px;height:20px;flex:none}
+#go{margin-top:14px;width:100%;font:inherit;font-weight:800;font-size:1.1rem;padding:14px;border:0;border-radius:12px;background:#eec35a;color:#1c1403;cursor:pointer}#go:disabled{opacity:.5}
+#out{margin-top:14px;padding:12px;border-radius:10px;white-space:pre-line;font-size:.95rem;display:none}
+.ok{background:#12301c;color:#9bf0b8}.er{background:#3a1616;color:#ffb0a6}
+#code{margin-top:8px;background:#fff;color:#111;border-radius:10px;padding:10px;font-size:1.4rem;font-weight:800;letter-spacing:2px;text-align:center;user-select:all}
+#cp{margin-top:8px;width:100%;font:inherit;font-weight:700;padding:10px;border-radius:8px;border:2px solid #eec35a;background:transparent;color:#eec35a}
+</style></head><body><div class="c">
+<h1>🎁 ออกรหัส / ส่งแพ็กให้ลูกค้า</h1>
+<p class="s">เฉพาะครูพัด · ไม่ตรวจสลิป · เช็กเงินเข้าบัญชีเองก่อนกดนะครับ</p>
+<label>อีเมลลูกค้า</label><input id="em" type="email" autocapitalize="none" autocomplete="off" placeholder="name@gmail.com">
+<label>ชื่อลูกค้า (ไม่บังคับ ใช้ทักทายในอีเมล)</label><input id="nm" type="text" autocomplete="off" placeholder="เช่น สมชาย ใจดี">
+<label>โปร</label>
+<div class="pk" id="pk">
+<button type="button" data-p="699">699<small>หนังสือ + 3 ไฟล์</small></button>
+<button type="button" data-p="999" class="on">999<small>คอร์ส + 3 ไฟล์</small></button>
+<button type="button" data-p="1499">1,499<small>คอร์ส + ไฟล์ + หนังสือ + กลุ่ม</small></button>
+<button type="button" data-p="799">799<small>สมาชิกเก่า (เหมือน 999)</small></button></div>
+<label>กุญแจของครูพัด (จำในเครื่องนี้)</label><input id="ky" type="password" autocomplete="off" placeholder="ใส่ครั้งเดียว">
+<div class="ck"><input id="ok" type="checkbox"><label for="ok" style="margin:0;color:#f6efdc">ตรวจแล้วว่า<b>เงินเข้าบัญชีจริง</b>และยอดตรงกับโปรที่เลือก</label></div>
+<button id="go" type="button" disabled>ออกรหัสและส่งอีเมล</button>
+<div id="out"></div>
+</div><script>
+var API='https://script.google.com/macros/s/AKfycbzKbHvlS18bfD2PRaZYYcgQ34-m_oMIf5TSeeQ-nnbjT3KKrx8wEeIE0SkvN04ot-72pQ/exec',$=function(i){return document.getElementById(i)},pkg=999,force=false;
+try{$('ky').value=localStorage.getItem('kp_admin_key')||''}catch(e){}
+document.querySelectorAll('#pk button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#pk button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');pkg=+b.dataset.p;force=false}});
+function sync(){$('go').disabled=!$('ok').checked}$('ok').onchange=sync;sync();
+function show(t,good,code){var o=$('out');o.style.display='block';o.className=good?'ok':'er';o.textContent=t;
+  if(code){var c=document.createElement('div');c.id='code';c.textContent=code;o.appendChild(c);var b=document.createElement('button');b.id='cp';b.textContent='📋 คัดลอกรหัส';
+    b.onclick=function(){try{navigator.clipboard.writeText(code);b.textContent='คัดลอกแล้ว ✅'}catch(e){b.textContent='กดค้างที่รหัสเพื่อคัดลอก'}};o.appendChild(b)}}
+$('go').onclick=function(){
+  var em=$('em').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){show('อีเมลไม่ถูกต้อง',false);return}
+  if(!$('ky').value){show('ใส่กุญแจก่อนครับ',false);return}
+  try{localStorage.setItem('kp_admin_key',$('ky').value)}catch(e){}
+  $('go').disabled=true;show('กำลังทำ...',true);
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'gift',adminKey:$('ky').value,email:em,name:$('nm').value.trim(),pkg:pkg,force:force})})
+   .then(function(r){return r.json()}).then(function(r){
+     if(r.status==='dup'){force=true;show(r.message+'\n(กดปุ่มเดิมอีกครั้งเพื่อยืนยัน)',false)}
+     else{force=false;show((r.ok?'✅ ':'❌ ')+r.message,!!r.ok,r.code)}
+     $('go').disabled=!$('ok').checked})
+   .catch(function(){show('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง (ยังไม่ทราบว่าสำเร็จหรือไม่ ดูแท็บ claims ในชีตก่อนกดซ้ำ)',false);$('go').disabled=!$('ok').checked})};
+</script></body></html>
