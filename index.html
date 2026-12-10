@@ -423,6 +423,7 @@ document.getElementById('pp-send').onclick=function(){ var btn=this, sc=document
 <div id="kp-msg" role="status" style="display:none;margin-top:14px;padding:12px;border-radius:12px;text-align:center;white-space:pre-line;font-weight:600;font-size:.9rem"></div>
 <div id="kp-done" style="display:none;text-align:center">
   <p style="font-weight:800;font-size:1.2rem;color:#166534">ตรวจสลิปผ่านแล้ว!</p>
+  <div id="kp-notice" style="text-align:left;margin:10px 0;padding:14px;border-radius:12px;background:#fff7e0;border:2px solid #e6b422;color:#3d2a05;font-size:.92rem;line-height:1.7"></div>
   <div id="kp-codebox">
   <p style="font-size:.85rem;color:#6b7280;margin:4px 0 10px">รหัสเข้าเรียนของคุณครู (จดหรือคัดลอกเก็บไว้)</p>
   <div id="kp-code" style="border:3px solid #facc15;border-radius:12px;padding:12px;font-size:1.5rem;font-weight:800;letter-spacing:2px;user-select:all"></div>
@@ -465,10 +466,16 @@ document.getElementById('pp-send').onclick=function(){ var btn=this, sc=document
     if (r.ok && (r.status === 'files' || (r.status === 'issued' && r.code))) {
       say('', true); $('kp-form').style.display = 'none';
       $('kp-codebox').style.display = r.code ? 'block' : 'none'; $('kp-code').textContent = r.code || '';
-      pack(r.deliver); $('kp-done').style.display = 'block'; return;
+      notice(r); pack(r.deliver); $('kp-done').style.display = 'block'; return;
     }
     say(r.message || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง', !!r.ok);
     $('kp-review').style.display = r.canReview ? 'block' : 'none';
+  }
+  function notice(r) {   // ข้อความหลังโอนสลิปเสร็จ: ของส่งทางอีเมล + หาไม่เจอดูสแปม/ถังขยะ + คู่มือเข้าเรียน
+    var n = $('kp-notice'), web = !!r.code, h;
+    if (r.mailed) h = '<b>📧 ส่ง' + (web ? 'รหัสเข้าเว็บและไฟล์' : 'ไฟล์และลิงก์จัดส่งหนังสือ') + 'เข้าอีเมลของคุณครูแล้วครับ</b><br>ถ้ายังไม่เห็นใน 5 นาที ให้ดูที่ <b>สแปม</b> <b>โปรโมชัน</b> และ <b>ถังขยะ</b> ด้วยนะครับ ค้นหาคำว่า "ครูพัด" ได้เลย';
+    else h = '<b>⚠️ ส่งอีเมลไม่สำเร็จ</b> (โควตาอีเมลเต็ม)<br>' + (web ? 'จดหรือคัดลอกรหัสด้านล่างเก็บไว้ได้เลยครับ แล้ว' : '') + 'ทักอินบ็อกซ์เพจครูพัดเพื่อรับ' + (web ? 'ไฟล์' : 'ไฟล์ที่ส่งทางอีเมล') + 'ได้ครับ';
+    n.innerHTML = h + (web ? '<img src="img/guide70.jpg" alt="คู่มือเข้าเรียน 3 ขั้นตอน" style="display:block;width:100%;margin-top:12px;border-radius:10px">' : '');
   }
   function pack(x) {
     var box = $('kp-pack'); box.textContent = ''; if (!x) return;
